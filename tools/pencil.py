@@ -209,8 +209,25 @@ class PencilTool(BaseTool):
                     current_point = QPoint(int(round(self.shift_anchor.x())), int(round(raw_pos.y()))) if modo == 'pixelado' else QPointF(self.shift_anchor.x(), raw_pos.y())
             else:
                 self.shift_anchor = None
-                sm_pos = smooth_mouse_input(self.last_point, QPointF(raw_pos), weight=0.20)
-                current_point = QPoint(int(round(sm_pos.x())), int(round(sm_pos.y()))) if modo == 'pixelado' else sm_pos
+                if modo == 'pixelado':
+                    if raw_pos == self.last_point:
+                        return
+                    current_point = raw_pos
+                else:
+                    if getattr(canvas, 'suavizado_pincel', True):
+                        last = self._points[-1] if getattr(self, '_points', None) else self.last_point
+                        sf = max(1.0, float(getattr(canvas, 'scale_factor', 1.0)))
+                        dx = raw_pos.x() - last.x()
+                        dy = raw_pos.y() - last.y()
+                        dist_screen = math.hypot(dx, dy) * sf
+                        if dist_screen < 0.5:
+                            return
+                        # EMA adaptativo por velocidad: 0.45 en trazos lentos -> 0.25 en trazos rápidos
+                        t_vel = max(0.0, min(1.0, (dist_screen - 2.0) / 8.0))
+                        weight = 0.45 - 0.20 * t_vel
+                        current_point = smooth_mouse_input(last, raw_pos, weight=weight)
+                    else:
+                        current_point = raw_pos
 
             if not hasattr(self, '_points') or not self._points:
                 self._points = [self.last_point]
@@ -232,6 +249,21 @@ class PencilTool(BaseTool):
     def mouse_release(self, canvas, event, color_activo=None):
         if self.is_drawing:
             prev_idx = getattr(self, '_last_drawn_index', 0)
+            modo = getattr(canvas, 'pencil_modo', 'pixelado')
+            pts = getattr(self, '_points', [])
+            if (
+                modo != 'pixelado'
+                and self.shift_anchor is None
+                and len(pts) >= 2
+                and event is not None
+                and hasattr(event, 'position')
+            ):
+                end_pos = QPointF(event.position().x(), event.position().y())
+                last = pts[-1]
+                dx = end_pos.x() - last.x()
+                dy = end_pos.y() - last.y()
+                if (dx * dx + dy * dy) >= 0.25:
+                    pts.append(end_pos)
             self._draw_pencil_stroke(canvas, color_activo, is_final=True)
             w = max(1, canvas.grosor_pincel)
             pts = getattr(self, '_points', [])

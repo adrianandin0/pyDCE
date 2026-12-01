@@ -96,7 +96,20 @@ class BrushTool(BaseTool):
                 pos = QPointF(self.shift_anchor.x(), raw_pos.y())
         else:
             self.shift_anchor = None
-            pos = smooth_mouse_input(self._points[-1], raw_pos, weight=0.20)
+            if getattr(canvas, 'suavizado_pincel', True):
+                last = self._points[-1]
+                sf = max(1.0, float(getattr(canvas, 'scale_factor', 1.0)))
+                dx = raw_pos.x() - last.x()
+                dy = raw_pos.y() - last.y()
+                dist_screen = math.hypot(dx, dy) * sf
+                if dist_screen < 0.5:
+                    return
+                # EMA adaptativo por velocidad: 0.45 en trazos lentos -> 0.25 en trazos rápidos
+                t_vel = max(0.0, min(1.0, (dist_screen - 2.0) / 8.0))
+                weight = 0.45 - 0.20 * t_vel
+                pos = smooth_mouse_input(last, raw_pos, weight=weight)
+            else:
+                pos = raw_pos
 
         self._has_moved = True
         prev_idx = self._last_drawn_index
@@ -113,6 +126,19 @@ class BrushTool(BaseTool):
 
     def mouse_release(self, canvas, event, color_activo=None):
         if self.is_drawing:
+            if (
+                self._has_moved
+                and self.shift_anchor is None
+                and self._points
+                and event is not None
+                and hasattr(event, 'position')
+            ):
+                end_pos = QPointF(event.position().x(), event.position().y())
+                last = self._points[-1]
+                dx = end_pos.x() - last.x()
+                dy = end_pos.y() - last.y()
+                if (dx * dx + dy * dy) >= 0.25:
+                    self._points.append(end_pos)
             self._draw_incremental_stroke(canvas, color_activo, is_final=True)
 
             color = QColor(color_activo if color_activo else canvas.color_primario)

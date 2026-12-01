@@ -14,10 +14,9 @@ class CanvasRenderer:
         self._checker_cache_key = None
         self._checker_brush = None
 
-        self._grid_pen_dark = QPen(QColor(0, 0, 0, 100), 0, Qt.PenStyle.SolidLine)
-        self._grid_pen_dark.setCosmetic(True)
-        self._grid_pen_light = QPen(QColor(255, 255, 255, 140), 0, Qt.PenStyle.DotLine)
-        self._grid_pen_light.setCosmetic(True)
+        # Una sola pasada sólida semitransparente (evita DotLine escalado = miles de segmentos)
+        self._grid_pen = QPen(QColor(128, 128, 128, 120), 0, Qt.PenStyle.SolidLine)
+        self._grid_pen.setCosmetic(True)
 
     def invalidate_checkerboard_cache(self):
         """Invalida el pincel cacheado del patron de ajedrez (por ejemplo, al cambiar el tema)."""
@@ -101,9 +100,7 @@ class CanvasRenderer:
 
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
-        painter.setPen(self._grid_pen_dark)
-        painter.drawLines(lines)
-        painter.setPen(self._grid_pen_light)
+        painter.setPen(self._grid_pen)
         painter.drawLines(lines)
         painter.restore()
 

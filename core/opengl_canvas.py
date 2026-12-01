@@ -45,9 +45,14 @@ class OpenGLCanvasWidget(QOpenGLWidget, CanvasWidget):
         self.update()
 
     def paintGL(self):
-        """Renderizado acelerado del lienzo dentro del contexto OpenGL."""
+        """Renderizado acelerado del lienzo dentro del contexto OpenGL.
+        Recorta al área realmente visible (viewport del QScrollArea) para no
+        dibujar grilla/composición fuera de pantalla a zoom alto."""
         painter = QPainter(self)
-        self.render_canvas(painter)
+        vis = self.visibleRegion().boundingRect()
+        if vis.isEmpty():
+            vis = self.rect()
+        self.render_canvas(painter, dirty_widget_rect=vis)
         painter.end()
 
     def paintEvent(self, event):
