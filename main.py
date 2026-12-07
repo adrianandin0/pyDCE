@@ -24,6 +24,7 @@ from gui.menu_imagen import MenuImagen
 from gui.menu_opciones import MenuOpciones
 from gui.menu_ver import MenuVer
 from gui.menu_ajustes import MenuAjustes
+from gui.menu_plugins import MenuPlugins
 from gui.menu_acerca import MenuAcerca
 
 # Neutralizar la inyección de plugins Qt que realiza OpenCV al importarse
@@ -226,6 +227,10 @@ class pyDCE(QMainWindow):
         if app_inst:
             app_inst.installEventFilter(self)
 
+        # Cargar plugins habilitados (modo a prueba de fallos si la sesion anterior no cerro bien)
+        from core.plugin_manager import PluginManager
+        PluginManager.instancia().iniciar(self, forzar_modo_seguro=("--safe-mode" in sys.argv))
+
         # Verificar si existen autoguardados de emergencia al iniciar
         QTimer.singleShot(150, self._verificar_respaldos_emergencia_inicio)
 
@@ -340,6 +345,9 @@ class pyDCE(QMainWindow):
             tool = getattr(canvas, 'active_tool_obj', None)
             if isinstance(tool, TextTool) and tool.is_editing and tool._has_selection():
                 tool.apply_format_to_selection({"color": color})
+            elif getattr(tool, 'plugin_id', None):
+                # Vista previa en tiempo real de herramientas de plugin
+                canvas.update()
 
     def _on_color_secundario_changed(self, color):
         if hasattr(self, 'canvas') and self.canvas:
@@ -735,6 +743,8 @@ class pyDCE(QMainWindow):
             self.menu_ver.retraducir_menu()
         if hasattr(self, 'menu_ajustes'):
             self.menu_ajustes.retraducir_menu()
+        if hasattr(self, 'menu_plugins'):
+            self.menu_plugins.retraducir_menu()
         if hasattr(self, 'menu_acerca'):
             self.menu_acerca.retraducir_menu()
 
@@ -772,6 +782,18 @@ class pyDCE(QMainWindow):
     def eventFilter(self, watched, event):
         from PyQt6.QtCore import QEvent
         if event.type() == QEvent.Type.KeyPress:
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                from PyQt6.QtWidgets import QDialog, QMenu
+                win_target = watched.window() if hasattr(watched, 'window') else None
+                if win_target is self and not isinstance(watched, (QDialog, QMenu)):
+                    canvas = getattr(self, 'lienzo', None)
+                    tool = getattr(canvas, 'active_tool_obj', None) if canvas is not None else None
+                    if tool is not None and getattr(tool, 'plugin_id', None):
+                        if hasattr(self, 'top_toolbar') and hasattr(self.top_toolbar, 'spin_grosor'):
+                            self.top_toolbar.spin_grosor.interpretText()
+                        if tool.key_press(canvas, event, canvas.color_primario):
+                            canvas.update()
+                            return True
             if hasattr(self, 'shortcut_mgr') and self.shortcut_mgr.process_key_event(event):
                 return True
         return super().eventFilter(watched, event)
@@ -801,6 +823,9 @@ class pyDCE(QMainWindow):
 
         self.menu_ajustes = MenuAjustes(self)
         self.menu_ajustes.crear_menu(menu_bar)
+
+        self.menu_plugins = MenuPlugins(self)
+        self.menu_plugins.crear_menu(menu_bar)
 
         self.menu_acerca = MenuAcerca(self)
         self.menu_acerca.crear_menu(menu_bar)
@@ -845,6 +870,14 @@ class pyDCE(QMainWindow):
     def _ejecutar_escape_global(self):
         if hasattr(self, 'canvas') and self.canvas:
             canvas = self.canvas
+            # Herramientas de plugin: Esc se entrega primero a su key_press
+            if getattr(canvas.active_tool_obj, 'plugin_id', None):
+                from PyQt6.QtGui import QKeyEvent
+                from PyQt6.QtCore import QEvent
+                ev_esc = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier)
+                if canvas.active_tool_obj.key_press(canvas, ev_esc, canvas.color_primario):
+                    canvas.update()
+                    return
             from tools.shapes import ShapesTool
             if isinstance(canvas.active_tool_obj, ShapesTool) and canvas.active_tool_obj.active_shape_rect:
                 canvas.active_tool_obj.clear_active_shape(canvas)
@@ -867,10 +900,26 @@ class pyDCE(QMainWindow):
         """Desactiva el menú contextual emergente por defecto de la ventana principal al hacer clic derecho en toolbars/docks."""
         return None
 
+    def _avisar_modo_seguro_plugins(self):
+        """Informa si el programa inicio sin plugins (cierre inesperado previo o --safe-mode)."""
+        from core.plugin_manager import PluginManager
+        from core.i18n import t
+        from PyQt6.QtWidgets import QMessageBox
+        modo = PluginManager.instancia().modo_seguro
+        if not modo:
+            return
+        if modo == "fallo":
+            texto = t("pyDCE se cerro inesperadamente. Se inicio sin plugins. Podes reactivarlos desde Plugins > Administrar plugins.")
+        else:
+            texto = t("Modo seguro: pyDCE se inicio sin plugins. Podes reactivarlos desde Plugins > Administrar plugins.")
+        QMessageBox.information(self, t("Plugins"), texto)
+
     def _verificar_respaldos_emergencia_inicio(self):
         from core.emergency_save import buscar_respaldos_emergencia, DialogoRestauracionEmergencia, limpiar_todos_los_respaldos
         from core.pnn_format import cargar_proyecto_pnn
         from PyQt6.QtWidgets import QDialog
+
+        self._avisar_modo_seguro_plugins()
 
         archivos = buscar_respaldos_emergencia()
         if not archivos:
@@ -964,6 +1013,13 @@ class pyDCE(QMainWindow):
                 pass
 
         self.settings.sync()
+
+        # Cierre normal: quitar el marcador de sesion de plugins
+        try:
+            from core.plugin_manager import PluginManager
+            PluginManager.instancia().cerrar_sesion()
+        except Exception:
+            pass
         event.accept()
 
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket

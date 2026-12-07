@@ -937,10 +937,13 @@ class TopToolBarWidget(QToolBar):
         from tools.smudge import SmudgeTool
         from tools.stamp import StampTool
 
-        uses_grosor = isinstance(tool_obj, (BrushTool, PencilTool, EraserTool, LineTool, ShapesTool, SprayTool, SmudgeTool, StampTool))
+        # Herramientas de plugin: muestran controles existentes segun su manifest ("usa")
+        plugin_usa = tuple(getattr(tool_obj, 'plugin_usa', ()) or ())
+
+        uses_grosor = isinstance(tool_obj, (BrushTool, PencilTool, EraserTool, LineTool, ShapesTool, SprayTool, SmudgeTool, StampTool)) or 'grosor' in plugin_usa
         uses_forma = isinstance(tool_obj, (BrushTool, PencilTool, EraserTool))
         uses_tolerance = isinstance(tool_obj, (BucketTool, MagicWandTool))
-        uses_smoothness = isinstance(tool_obj, (BrushTool, PencilTool, LineTool, EraserTool, ShapesTool, SprayTool, StampTool))
+        uses_smoothness = isinstance(tool_obj, (BrushTool, PencilTool, LineTool, EraserTool, ShapesTool, SprayTool, StampTool)) or 'suavizado' in plugin_usa
         uses_spray = isinstance(tool_obj, SprayTool)
         uses_zoom = isinstance(tool_obj, ZoomTool)
         uses_line = isinstance(tool_obj, LineTool)

@@ -171,5 +171,20 @@ class ToolPanelWidget(QWidget):
         canvas = getattr(self.main_window, 'lienzo', getattr(self.main_window, 'canvas', None)) if self.main_window else None
         if canvas:
             self.herramienta_anterior = tool
+            if not getattr(tool, 'plugin_id', None):
+                self.ultima_herramienta_programa = tool
+            canvas.set_active_tool(tool)
+            canvas.setFocus()
+
+    def activar_herramienta_externa(self, tool):
+        """Activa una herramienta de plugin: ningun boton del panel queda marcado."""
+        self.button_group.setExclusive(False)
+        for btn in self.button_group.buttons():
+            btn.setChecked(False)
+        self.button_group.setExclusive(True)
+
+        canvas = getattr(self.main_window, 'lienzo', getattr(self.main_window, 'canvas', None)) if self.main_window else None
+        if canvas:
+            self.herramienta_anterior = tool
             canvas.set_active_tool(tool)
             canvas.setFocus()

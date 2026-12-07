@@ -21,5 +21,8 @@ Pillow>=9.5.0
 # Peticiones HTTP para imágenes online (Serper/Pexels/Unsplash) / HTTP requests
 requests>=2.28.0
 
+# Paquetes .7z de plugins / Plugin .7z packages
+py7zr>=0.20.0
+
 # Empaquetado de Aplicaciones macOS (.app) / Tool for Packaging macOS Bundles (.app)
 pyinstaller>=6.0.0

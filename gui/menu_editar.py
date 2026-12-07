@@ -11,11 +11,27 @@ class MenuEditar:
     def deshacer(self):
         c = self._get_canvas()
         if c:
+            tool = getattr(c, 'active_tool_obj', None)
+            if tool is not None and getattr(tool, 'plugin_id', None) and hasattr(tool, 'key_press'):
+                from PyQt6.QtGui import QKeyEvent
+                from PyQt6.QtCore import QEvent, Qt
+                ev = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+                if tool.key_press(c, ev, c.color_primario):
+                    c.update()
+                    return
             c.deshacer()
 
     def rehacer(self):
         c = self._get_canvas()
         if c:
+            tool = getattr(c, 'active_tool_obj', None)
+            if tool is not None and getattr(tool, 'plugin_id', None) and hasattr(tool, 'key_press'):
+                from PyQt6.QtGui import QKeyEvent
+                from PyQt6.QtCore import QEvent, Qt
+                ev = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Y, Qt.KeyboardModifier.ControlModifier)
+                if tool.key_press(c, ev, c.color_primario):
+                    c.update()
+                    return
             c.rehacer()
 
     def cortar(self):

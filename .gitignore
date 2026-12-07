@@ -134,3 +134,8 @@ repo/
 flatpak-builder-tools/
 flatpak-pip-generator
 flatpak_requirements.txt
+
+# Plugins: paquetes de prueba (raiz) y plugins instalados por el usuario
+/plugins/
+core/plugins/*
+!core/plugins/.gitkeep

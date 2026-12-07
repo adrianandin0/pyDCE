@@ -98,7 +98,8 @@ class CanvasInputHandler(QObject):
             tool_name = self.canvas.active_tool_obj.__class__.__name__ if self.canvas.active_tool_obj else ""
             es_herramienta_lectura = tool_name in (
                 'ZoomTool', 'EyedropperTool', 'SelectRectTool', 'SelectEllipseTool',
-                'SelectFreeTool', 'MagicWandTool', 'MoveSelectOnlyTool'
+                'SelectFreeTool', 'MagicWandTool', 'MoveSelectOnlyTool',
+                'PluginToolAdapter'
             )
 
             if not es_herramienta_lectura and hasattr(self.canvas, 'layer_mgr') and hasattr(self.canvas.layer_mgr, 'preparar_para_modificacion'):
@@ -193,7 +194,7 @@ class CanvasInputHandler(QObject):
                 'BucketTool', 'EyedropperTool', 'ZoomTool', 'TransformTool',
                 'MoveSelectPixelsTool', 'MoveSelectOnlyTool', 'SelectRectTool',
                 'SelectEllipseTool', 'SelectFreeTool', 'MagicWandTool', 'TextTool',
-                'GradientTool', 'ShapesTool', 'LineTool'
+                'GradientTool', 'ShapesTool', 'LineTool', 'PluginToolAdapter'
             )
             if tool_name not in tools_que_gestionan_su_historial:
                 self.canvas.push_document_state(getattr(self.canvas.active_tool_obj, 'name', "Trazo"))

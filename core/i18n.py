@@ -58,6 +58,9 @@ class I18nManager:
         else:
             codigo = "es"
 
+        # Codigo del idioma activo (es, en, fr, pt, zh-CN); lo usan los plugins para sus nombres
+        self.codigo_idioma = codigo
+
         locales_dir = self._obtener_ruta_locales()
         archivo_json = os.path.join(locales_dir, f"{codigo}.json")
         if codigo == "zh-CN" and not os.path.exists(archivo_json):

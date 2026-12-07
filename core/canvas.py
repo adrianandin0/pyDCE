@@ -473,7 +473,7 @@ class CanvasWidget(QWidget):
         if hasattr(self, 'selection_engine') and self.selection_engine.floating_image:
             from tools.move_select_pixels import MoveSelectPixelsTool
             from tools.transform import TransformTool
-            if not isinstance(tool_object, (MoveSelectPixelsTool, TransformTool)):
+            if not isinstance(tool_object, (MoveSelectPixelsTool, TransformTool)) and not getattr(tool_object, 'preserva_seleccion', False):
                 MoveSelectPixelsTool.commit_floating_image(self)
                 self.selection_engine.clear_selection()
 
@@ -661,6 +661,8 @@ class CanvasWidget(QWidget):
             return True
         tool = getattr(self, 'active_tool_obj', None)
         if tool:
+            if getattr(tool, 'plugin_id', None):
+                return True
             tool_name = getattr(tool, 'name', '')
             if tool_name == "Transformar" and getattr(tool, '_is_active', False):
                 return True
@@ -783,11 +785,16 @@ class CanvasWidget(QWidget):
         capa_temp = self.capa_trazo_temp if uses_temp else None
         sel_path = self.selection_engine.active_path if (self.selection_engine.has_selection() and not self.selection_engine.active_path.isEmpty()) else None
 
+        override_img = None
+        if tool is not None and hasattr(tool, 'preview_layer'):
+            override_img = tool.preview_layer(self)
+
         if not vis_doc_rect.isEmpty():
             comp_img = self.layer_mgr.get_qimage(
                 capa_trazo_temp=capa_temp,
                 draw_layer_preview_callback=preview_cb,
                 selection_path=sel_path,
+                active_image_override=override_img,
             )
             if not self._necesita_recomposicion_en_vivo():
                 self.content_dirty = False

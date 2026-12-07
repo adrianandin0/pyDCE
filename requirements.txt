@@ -58,6 +58,9 @@ Pillow>=9.5.0
 # Peticiones HTTP para descarga de imágenes / HTTP requests for image download
 requests>=2.28.0
 
+# Paquetes .7z de plugins / Plugin .7z packages
+py7zr>=0.20.0
+
 # ==============================================================================
 # SOLO PARA GENERAR EJECUTABLE / ONLY TO BUILD EXECUTABLE (.bin / .exe / .app)
 # ==============================================================================

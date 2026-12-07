@@ -58,4 +58,14 @@ class ShortcutManager(QObject):
                                     canvas.setFocus()
                                 return True
 
+            # Atajos de plugins: solo letras libres (nunca pisan los del programa)
+            try:
+                from core.plugin_manager import PluginManager
+                pid = PluginManager.instancia().atajos_activos().get(key_text)
+            except Exception:
+                pid = None
+            if pid:
+                PluginManager.instancia().activar(pid)
+                return True
+
         return False
