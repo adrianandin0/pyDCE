@@ -64,6 +64,7 @@
 - **丰富的导出格式**：支持 PNG、JPG、BMP、WEBP、GIF、TIFF、ICO、TGA、PDF 以及原生 `.pnn`。
 - **图像与色彩调整**：支持曝光度、色温与色调、色阶（输入/输出黑场与白场）、复古棕褐色、色调分离、亮度/对比度、色相/饱和度、反相以及黑白去色。
 - **高级颜色面板**：色轮、RGB/HSV/CMYK 滑块以及已保存调色板历史。
+- **插件系统**：可在 *插件 → 管理插件...* 中直接安装、启用、禁用或删除 `.7z` 格式的自定义插件（支持交互式工具或单次动作，并可附带独立参数弹窗），无需重启程序，且内置故障隔离与异常退出安全模式（`--safe-mode`）。详见 [Wiki 插件开发指南](https://github.com/adrianandin0/pyDCE/wiki/%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97-(ZH-CN))。
 
 <p align="center">
   <img src="gui/options.png" alt="pyDCE 选项与功能预览" width="90%">
@@ -135,7 +136,7 @@ pyDCE 采用模块化组件架构：
 - **高效写时复制历史**：文档快照利用 Qt 原生 Copy-on-Write 共享未修改图层的 `QImage` 缓冲区，大幅降低内存占用。
 - **主题一致性**：主画布、图层缩略图和在线搜索预览卡片的透明棋盘格统一使用 `ThemeManager.colores_checkerboard()` 调色板定义。
 - **图层管理**：支持不透明度混合、临时笔触图层与浮动选区叠加；切换主题时缩略图自动刷新。
-- **主要依赖**：PyQt6、NumPy、OpenCV、Pillow、Requests（在线搜索）。可选使用 PyInstaller 打包为可执行程序。
+- **主要依赖**：PyQt6、NumPy、OpenCV、Pillow、Requests（在线搜索）、py7zr（`.7z` 插件包）。可选使用 PyInstaller 打包为可执行程序。
 
 ### 支持平台
 

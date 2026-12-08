@@ -61,6 +61,7 @@
 - **Formatos de Exportación**: PNG, JPG, BMP, WEBP, GIF, TIFF, ICO, TGA, PDF y `.pnn` nativo.
 - **Ajustes de Imagen y Color**: Exposición, temperatura y tinte, niveles (puntos blanco/negro de entrada y salida), sepia, posterizado, brillo, contraste, tono/saturación, invertir y blanco y negro.
 - **Panel de Color Avanzado**: Selector 2D de espectro, deslizadores RGB/HSV y paleta de colores guardados.
+- **Sistema de Complementos (Plugins)**: Instala, habilita, deshabilita o elimina complementos personalizados en formato `.7z` (herramientas interactivas o acciones con ventana emergente de opciones) desde *Complementos → Administrar complementos...* sin reiniciar, con aislamiento de errores y modo a prueba de fallos (`--safe-mode`). Consulta la [Wiki para crear complementos](https://github.com/adrianandin0/pyDCE/wiki/Crear-Plugins-(ES)).
 
 <p align="center">
   <img src="gui/options.png" alt="Vista previa de opciones y funciones de pyDCE" width="90%">
@@ -132,7 +133,7 @@ pyDCE está estructurado en componentes modulares:
 - **Historial Copy-on-Write**: Las instantáneas comparten las capas no modificadas mediante Copy-on-Write nativo de Qt, evitando copias innecesarias y reduciendo el consumo de RAM.
 - **Consistencia de Temas**: El fondo de transparencia del lienzo, las miniaturas de capas y las tarjetas de vista previa online comparten una única definición en `ThemeManager.colores_checkerboard()`.
 - **Gestión de Capas**: Mezcla por opacidad, capas temporales de trazo y superposiciones flotantes; actualización dinámica de miniaturas al cambiar de tema.
-- **Dependencias Principales**: PyQt6, NumPy, OpenCV, Pillow, Requests (búsqueda online). Empaquetado opcional con PyInstaller.
+- **Dependencias Principales**: PyQt6, NumPy, OpenCV, Pillow, Requests (búsqueda online), py7zr (complementos `.7z`). Empaquetado opcional con PyInstaller.
 
 ### Plataformas
 

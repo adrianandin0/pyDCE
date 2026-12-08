@@ -64,6 +64,7 @@
 - **Formats d'Exportation** : PNG, JPG, BMP, WEBP, GIF, TIFF, ICO, TGA, PDF et `.pnn` natif.
 - **Réglages d'Image et de Couleur** : Exposition, température et teinte, niveaux (points blanc/noir en entrée et sortie), sépia, postérisation, luminosité, contraste, teinte/saturation, inversion et noir et blanc.
 - **Panneau de Couleur Avancé** : Sélecteur 2D de spectre, curseurs RGB/HSV et palette de couleurs enregistrées.
+- **Système d'Extensions (Plugins)** : Installez, activez, désactivez ou supprimez des extensions personnalisées au format `.7z` (outils interactifs ou actions avec fenêtre d'options dédiée) depuis *Extensions → Gérer les extensions...* sans redémarrage, avec isolation des erreurs et mode sans échec automatique (`--safe-mode`). Consultez le [guide de création d'extensions sur le Wiki](https://github.com/adrianandin0/pyDCE/wiki/Creating-Plugins-(EN)).
 
 <p align="center">
   <img src="gui/options.png" alt="Aperçu des options et fonctionnalités de pyDCE" width="90%">
@@ -135,7 +136,7 @@ pyDCE est structuré en composants modulaires :
 - **Historique Copy-on-Write** : Les instantanés partagent les calques non modifiés via le Copy-on-Write natif de Qt, évitant les copies inutiles et réduisant l'utilisation de la RAM.
 - **Cohérence des Thèmes** : L'arrière-plan de transparence du canevas, des miniatures de calques et des aperçus de recherche en ligne utilise une définition unique (`ThemeManager.colores_checkerboard()`).
 - **Gestion des Calques** : Fusion par opacité, calques temporaires de tracé et sélections flottantes ; rafraîchissement dynamique des miniatures lors d'un changement de thème.
-- **Dépendances Principales** : PyQt6, NumPy, OpenCV, Pillow, Requests (recherche en ligne). Empaquetage optionnel via PyInstaller.
+- **Dépendances Principales** : PyQt6, NumPy, OpenCV, Pillow, Requests (recherche en ligne), py7zr (extensions `.7z`). Empaquetage optionnel via PyInstaller.
 
 ### Plateformes
 

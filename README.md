@@ -61,6 +61,7 @@
 - **Export Formats**: PNG, JPG, BMP, WEBP, GIF, TIFF, ICO, TGA, PDF, and native `.pnn`.
 - **Image and Color Adjustments**: Exposure, color temperature, levels (input/output black & white points), sepia, posterize, brightness, contrast, hue/saturation, invert, and desaturate.
 - **Advanced Color Panel**: Color wheel, RGB/HSV/CMYK sliders, and saved palette history.
+- **Plugin System**: Install, enable, disable, or remove custom `.7z` plugins (interactive tools or one-shot actions with optional popup options windows) from *Plugins → Manage plugins...* without restarting, featuring error isolation and automatic safe mode (`--safe-mode`). See the [Creating Plugins Wiki](https://github.com/adrianandin0/pyDCE/wiki/Creating-Plugins-(EN)).
 
 <p align="center">
   <img src="gui/options.png" alt="pyDCE Options and Features Preview" width="90%">
@@ -132,7 +133,7 @@ pyDCE is structured into modular components:
 - **Immutable History**: Document snapshots create deep copies (`.copy()`) of every layer's `QImage`, preventing subsequent drawing operations from corrupting the undo stack.
 - **Theme Consistency**: Transparency checkerboard backgrounds on the main canvas, layer thumbnails, and online search preview cards consume a single palette definition (`ThemeManager.colores_checkerboard()`).
 - **Layer Management**: Opacity blending, temporary stroke layers, and floating selection overlays; thumbnails dynamically refresh on theme switches.
-- **Primary Dependencies**: PyQt6, NumPy, OpenCV, Pillow, Requests (online search). Optional executable packaging via PyInstaller.
+- **Primary Dependencies**: PyQt6, NumPy, OpenCV, Pillow, Requests (online search), py7zr (`.7z` plugins). Optional executable packaging via PyInstaller.
 
 ### Platforms
 
